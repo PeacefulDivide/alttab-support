@@ -1,0 +1,6 @@
+{
+  "name": "alttab-support",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {}
+}

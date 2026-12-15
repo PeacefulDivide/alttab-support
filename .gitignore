@@ -1,0 +1,14 @@
+# Dependencies: download with npm install
+node_modules/
+
+# Build Output: generated, never edited by hand
+dist/
+
+# Secrets: NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Editor and OS clutter
+.DS_Store
+Thumbs.db
