@@ -7,3 +7,7 @@ if (!connectionString) {
 }
 
 export const pool = new pg.Pool({ connectionString });
+
+pool.on("error", (error) => {
+  console.error("Idle database connection lost:", error.message);
+});

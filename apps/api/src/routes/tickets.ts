@@ -66,4 +66,55 @@ ticketsRouter.post("/", async (req, res) => {
   }
 
   res.status(201).json({ token: publicToken });
+
+  const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{32}$/);
+
+  ticketsRouter.get("/:token", async (req, res) => {
+    const token = tokenSchema.safeParse(req.params.token);
+
+    if (!token.success) {
+        res.status(404).json({ error: "Not found" });
+        return;
+    }
+
+    const ticketResult = await pool.query<{
+        id: string;
+        productName: string;
+        subject: string;
+        status: string;
+        createdAt: Date;
+    }>(
+        `SELECT t.id, p.name AS "productName", t.subject, t.status,
+            t.created_at AS "createdAt"
+        FROM tickets t
+        JOIN products p ON p.slug = t.product
+        WHERE t.public_token = $1`,
+        [token.data]
+    );
+
+    const ticket = ticketResult.rows[0];
+
+    if (!ticket) {
+        res.status(404).json({ error: "Not found" });
+        return;
+    }
+
+    const messagesResult = await pool.query(
+        `SELECT author, body, created_at AS "createdAt"
+        FROM messages
+        WHERE ticket_id = $1 AND NOT is_internal_note
+        ORDER BY created_at`,
+        [ticket.id]
+    );
+
+    res.json({
+        ticket: {
+            product: ticket.productName,
+            subject: ticket.subject,
+            status: ticket.status,
+            createdAt: ticket.createdAt,
+        },
+        messages: messagesResult.rows,
+    });
+  });
 });

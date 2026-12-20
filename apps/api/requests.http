@@ -62,3 +62,15 @@ POST {{api}}/tickets
 Content-Type: application/json
 
 { "product": "kept",
+
+### View a ticket (paste a real token)
+GET {{api}}/tickets/ItNHEIViTfDQ9oYdbVda89YEMvERWEpS
+
+### View with a wrong token
+GET {{api}}/tickets/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+### View with an injection attempt
+GET {{api}}/tickets/1' OR 1=1
+
+### Address that doesn't exist
+GET {{api}}/nope
