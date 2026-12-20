@@ -1,0 +1,64 @@
+@api = http://localhost:3000
+
+### Health check
+GET {{api}}/health
+
+### Create a valid ticket
+POST {{api}}/tickets
+Content-Type: application/json
+
+{
+  "product": "kept",
+  "subject": "Backup will not restore",
+  "email": "Test@Example.com",
+  "message": "When I restore my backup, nothing happens."
+}
+
+### Bad email
+POST {{api}}/tickets
+Content-Type: application/json
+
+{
+  "product": "kept",
+  "subject": "Hi",
+  "email": "not-an-email",
+  "message": "Hello"
+}
+
+### Blank subject and missing message
+POST {{api}}/tickets
+Content-Type: application/json
+
+{
+  "product": "kept",
+  "subject": "   ",
+  "email": "a@example.com"
+}
+
+### Product that doesn't exist
+POST {{api}}/tickets
+Content-Type: application/json
+
+{
+  "product": "notepad",
+  "subject": "Hi",
+  "email": "a@example.com",
+  "message": "Hello"
+}
+
+### Wrong type
+POST {{api}}/tickets
+Content-Type: application/json
+
+{
+  "product": "kept",
+  "subject": 123,
+  "email": "a@example.com",
+  "message": "Hello"
+}
+
+### Broken JSON
+POST {{api}}/tickets
+Content-Type: application/json
+
+{ "product": "kept",
