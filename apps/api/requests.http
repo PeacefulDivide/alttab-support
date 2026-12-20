@@ -4,6 +4,7 @@
 GET {{api}}/health
 
 ### Create a valid ticket
+# @name createTicket
 POST {{api}}/tickets
 Content-Type: application/json
 
@@ -63,8 +64,8 @@ Content-Type: application/json
 
 { "product": "kept",
 
-### View a ticket (paste a real token)
-GET {{api}}/tickets/ItNHEIViTfDQ9oYdbVda89YEMvERWEpS
+### View a ticket you just created
+GET {{api}}/tickets/{{createTicket.response.body.token}}
 
 ### View with a wrong token
 GET {{api}}/tickets/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
