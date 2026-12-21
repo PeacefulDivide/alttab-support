@@ -75,3 +75,20 @@ GET {{api}}/tickets/1' OR 1=1
 
 ### Address that doesn't exist
 GET {{api}}/nope
+
+### Admin: list tickets
+GET {{api}}/admin/tickets
+
+### Admin: log in
+# @prompt email
+# @prompt password
+POST {{api}}/admin/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Admin: log out
+POST {{api}}/admin/logout
