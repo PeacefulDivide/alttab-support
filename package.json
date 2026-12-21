@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "npm run dev --workspace apps/api",
     "migrate": "npm run migrate --workspace apps/api",
-    "typecheck": "npm run typecheck --workspace apps/api"
+    "typecheck": "npm run typecheck --workspace apps/api",
+    "create-admin": "npm run create-admin --workspace apps/api"
   }
 }
 
