@@ -92,3 +92,28 @@ Content-Type: application/json
 
 ### Admin: log out
 POST {{api}}/admin/logout
+
+### Admin: reply to ticket 1
+POST {{api}}/admin/tickets/1/messages
+Content-Type: application/json
+
+{
+  "body": "Which version of Kept are you on?"
+}
+
+### Admin: internal note on ticket 1
+POST {{api}}/admin/tickets/1/messages
+Content-Type: application/json
+
+{
+  "body": "Probably the restore bug from 1.2",
+  "internalNote": true
+}
+
+### Customer: reply to the ticket you just created
+POST {{api}}/tickets/{{createTicket.response.body.token}}/messages
+Content-Type: application/json
+
+{
+  "message": "I'm on version 1.2."
+}
