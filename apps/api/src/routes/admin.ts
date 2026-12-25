@@ -52,6 +52,46 @@ adminRouter.post("/login", loginLimiter, async (req, res) => {
     res.json({ ok: true });
 });
 
+adminRouter.get("/tickets/:id", requireAdmin, async (req, res) => {
+    
+    const ticketId = ticketIdSchema.safeParse(req.params.id);
+
+    if (!ticketId.success) {
+        res.status(404).json({ error: "Not found" });
+        return;
+    }
+
+    
+    const ticketResult = await pool.query(
+        `SELECT t.id, p.name AS "product", t.subject, t.status, t.priority,
+            t.customer_email AS "customerEmail", t.created_at AS "createdAt"
+     FROM tickets t
+     JOIN products p ON p.slug = t.product
+     WHERE t.id = $1`,
+        [ticketId.data]
+    );
+
+    const ticket = ticketResult.rows[0];
+
+    if (!ticket) {
+        res.status(404).json({ error: "Not found" });
+        return;
+    }
+
+    
+    const messagesResult = await pool.query(
+        `SELECT author, body, is_internal_note AS "isInternalNote",
+            created_at AS "createdAt"
+     FROM messages
+     WHERE ticket_id = $1
+     ORDER BY created_at`,
+        [ticketId.data]
+    );
+
+    
+    res.json({ ticket: ticket, messages: messagesResult.rows });
+});
+
 adminRouter.post("/logout", requireAdmin, async (req, res) => {
     await pool.query("DELETE FROM admin_sessions WHERE token_hash = $1", [
         hashToken(req.cookies[SESSION_COOKIE]),

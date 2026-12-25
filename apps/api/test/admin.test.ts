@@ -139,4 +139,34 @@ describe("admin tickets and replies", () => {
 
         expect(res.status).toBe(404);
     });
+
+        it("shows a ticket with its internal notes", async () => {
+        await createTicket();
+        const admin = await loginAsAdmin();
+        await admin
+            .post("/admin/tickets/1/messages")
+            .send({ body: "Probably the restore bug", internalNote: true })
+            .expect(201);
+
+        const res = await admin.get("/admin/tickets/1");
+
+        expect(res.status).toBe(200);
+        expect(res.body.ticket.customerEmail).toBe("test@example.com");
+        expect(res.body.messages).toHaveLength(2);
+        expect(res.body.messages[1].isInternalNote).toBe(true);
+    });
+
+    it("refuses to show a ticket without a session", async () => {
+        const res = await request(app).get("/admin/tickets/1");
+
+        expect(res.status).toBe(401);
+    });
+
+    it("returns 404 when viewing a ticket that doesn't exist", async () => {
+        const admin = await loginAsAdmin();
+
+        const res = await admin.get("/admin/tickets/999");
+
+        expect(res.status).toBe(404);
+    });
 });
