@@ -4,6 +4,7 @@ import { pool } from "./db.js";
 import { ticketsRouter } from "./routes/tickets.js";
 import { adminRouter } from "./routes/admin.js";
 import { errorHandler, notFound } from "./errors.js";
+import { productsRouter } from "./routes/products.js";
 
 export const app = express();
 
@@ -21,5 +22,6 @@ app.get("/health", async (_req, res) => {
 
 app.use("/tickets", ticketsRouter);
 app.use("/admin", adminRouter);
+app.use("/products", productsRouter);
 app.use(notFound);
 app.use(errorHandler);

@@ -8,30 +8,30 @@ beforeEach(resetDatabase);
 afterAll(() => pool.end());
 
 async function createTicket() {
-  await request(app)
-    .post("/tickets")
-    .send({
-      product: "kept",
-      subject: "Backup will not restore",
-      email: "test@example.com",
-      message: "Nothing happens.",
-    })
-    .expect(201);
+    await request(app)
+        .post("/tickets")
+        .send({
+            product: "kept",
+            subject: "Backup will not restore",
+            email: "test@example.com",
+            message: "Nothing happens.",
+        })
+        .expect(201);
 }
 
 describe("admin guard", () => {
-  it("refuses the ticket list without a session", async () => {
-    const res = await request(app).get("/admin/tickets");
+    it("refuses the ticket list without a session", async () => {
+        const res = await request(app).get("/admin/tickets");
 
-    expect(res.status).toBe(401);
-    expect(res.body).toEqual({ error: "Not signed in" });
-  });
+        expect(res.status).toBe(401);
+        expect(res.body).toEqual({ error: "Not signed in" });
+    });
 
-  it("refuses a made up session cookie", async () => {
-    const res = (await request(app).get("/admin/tickets").set("Cookie", "alttab_session=fake"));
+    it("refuses a made up session cookie", async () => {
+        const res = (await request(app).get("/admin/tickets").set("Cookie", "alttab_session=fake"));
 
-    expect(res.status).toBe(401);
-  });
+        expect(res.status).toBe(401);
+    });
 });
 
 describe("POST /admin/login", () => {
@@ -39,8 +39,8 @@ describe("POST /admin/login", () => {
         await createAdmin();
 
         const res = await request(app)
-        .post("/admin/login")
-        .send({ email: "Admin@Example.com", password: adminPassword });
+            .post("/admin/login")
+            .send({ email: "Admin@Example.com", password: adminPassword });
 
         expect(res.status).toBe(200);
 
@@ -57,12 +57,12 @@ describe("POST /admin/login", () => {
         await createAdmin();
 
         const wrong = await request(app)
-        .post("/admin/login")
-        .send({ email: adminEmail, password: "nope" });
+            .post("/admin/login")
+            .send({ email: adminEmail, password: "nope" });
 
         const unknown = await request(app)
-        .post("/admin/login")
-        .send({ email: "nobody@example.com", password: "nope" });
+            .post("/admin/login")
+            .send({ email: "nobody@example.com", password: "nope" });
 
         expect(wrong.status).toBe(401);
         expect(unknown.status).toBe(401);
@@ -100,14 +100,14 @@ describe("admin tickets and replies", () => {
         expect(res.body.tickets).toHaveLength(1);
         expect(res.body.tickets[0].messageCount).toBe(1);
     });
-    
+
     it("marks the ticket as waiting after a reply", async () => {
         await createTicket();
         const admin = await loginAsAdmin();
 
         const res = await admin
-        .post("/admin/tickets/1/messages")
-        .send({ body: "Which version are you on?" });
+            .post("/admin/tickets/1/messages")
+            .send({ body: "Which version are you on?" });
 
         expect(res.status).toBe(201);
 
@@ -121,8 +121,8 @@ describe("admin tickets and replies", () => {
         const admin = await loginAsAdmin();
 
         const res = await admin
-        .post("/admin/tickets/1/messages")
-        .send({ body: "Probably the restore bug", internalNote: true });
+            .post("/admin/tickets/1/messages")
+            .send({ body: "Probably the restore bug", internalNote: true });
 
         expect(res.status).toBe(201);
 
@@ -134,13 +134,13 @@ describe("admin tickets and replies", () => {
         const admin = await loginAsAdmin();
 
         const res = await admin
-        .post("/admin/tickets/999/messages")
-        .send({ body: "Hello?" });
+            .post("/admin/tickets/999/messages")
+            .send({ body: "Hello?" });
 
         expect(res.status).toBe(404);
     });
 
-        it("shows a ticket with its internal notes", async () => {
+    it("shows a ticket with its internal notes", async () => {
         await createTicket();
         const admin = await loginAsAdmin();
         await admin
