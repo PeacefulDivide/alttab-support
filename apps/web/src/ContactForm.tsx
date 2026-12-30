@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { useNavigate } from "react-router";
+import { FieldError } from "./FieldError";
 
 type Product = { slug: string; name: string };
 type FieldErrors = Record<string, string[] | undefined>;
@@ -9,7 +11,7 @@ export function ContactForm() {
   const [fields, setFields] = useState<FieldErrors>({});
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [token, setToken] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadProducts() {
@@ -40,10 +42,10 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(form)),
       });
-      const data = await res.json();
+      const data: { token: string; error: string; fields?: FieldErrors } = await res.json();
 
       if (res.ok) {
-        setToken(data.token);
+        navigate(`/t/${data.token}`, { state: { created: true } });
       } else {
         setError(data.error);
         setFields(data.fields ?? {});
@@ -55,16 +57,9 @@ export function ContactForm() {
     }
   }
 
-  if (token) {
-    return (
-      <p role="status">
-        Thanks! We got your message. Your ticket code is <code>{token}</code>
-      </p>
-    );
-  }
-
   return (
     <form onSubmit={handleSubmit}>
+        <h1>Contact support</h1>
       <label>
         Product
         <select name="product" required defaultValue="">
@@ -101,9 +96,4 @@ export function ContactForm() {
       <button disabled={sending}>{sending ? "Sending..." : "Send message"}</button>
     </form>
   );
-}
-
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages) return null;
-  return <span className="error">{messages[0]}</span>;
 }

@@ -121,7 +121,7 @@ ticketsRouter.get("/:token", async (req, res) => {
 });
 
 const customerReplySchema = z.object({
-    message: z.string().trim().min(1).max(10000),
+    message: z.string().trim().min(1, "Please enter a message").max(10000),
 });
 
 ticketsRouter.post("/:token/messages", replyLimiter, async (req, res) => {
