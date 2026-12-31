@@ -94,11 +94,11 @@ Content-Type: application/json
 POST {{api}}/admin/logout
 
 ### Admin: reply to ticket 1
-POST {{api}}/admin/tickets/1/messages
+POST {{api}}/admin/tickets/14/messages
 Content-Type: application/json
 
 {
-  "body": "Which version of Kept are you on?"
+  "body": "Which version of Oilbook are you on?"
 }
 
 ### Admin: internal note on ticket 1
