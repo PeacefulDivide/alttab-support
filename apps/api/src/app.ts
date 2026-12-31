@@ -5,8 +5,13 @@ import { ticketsRouter } from "./routes/tickets.js";
 import { adminRouter } from "./routes/admin.js";
 import { errorHandler, notFound } from "./errors.js";
 import { productsRouter } from "./routes/products.js";
+import cors from "cors";
 
 export const app = express();
+
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 0));
+
+app.use(cors({ origin: process.env.WEB_ORIGIN ?? false, credentials: true }));
 
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { FieldError } from "./FieldError";
+import { api, getWhenReady } from "./api";
+import { Connecting } from "./Connecting";
 
 type Product = { slug: string; name: string };
 type FieldErrors = Record<string, string[] | undefined>;
@@ -16,7 +18,7 @@ export function ContactForm() {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const res = await fetch("/api/products");
+        const res = await getWhenReady("/products");
         if (!res.ok) throw new Error("Could not load products");
         const data = await res.json();
         setProducts(data.products);
@@ -37,7 +39,7 @@ export function ContactForm() {
     setFields({});
 
     try {
-      const res = await fetch("/api/tickets", {
+      const res = await api("/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(form)),
@@ -60,6 +62,7 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit}>
         <h1>Contact support</h1>
+        {products.length === 0 && !error && <Connecting />}
       <label>
         Product
         <select name="product" required defaultValue="">

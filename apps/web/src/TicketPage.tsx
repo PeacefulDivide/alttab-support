@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useLocation, useParams } from "react-router";
 import { FieldError } from "./FieldError";
+import { api, getWhenReady } from "./api";
+import { Connecting } from "./Connecting";
 
 type Message = { author: "customer" | "agent"; body: string; createdAt: string };
 type TicketData = {
@@ -26,7 +28,7 @@ export function TicketPage() {
 
   async function loadTicket() {
     try {
-      const res = await fetch(`/api/tickets/${token}`);
+      const res = await getWhenReady(`/tickets/${token}`);
 
       if (res.status === 404) {
         setLoadError("We couldn't find that ticket. Check that you have the whole link.");
@@ -54,7 +56,7 @@ export function TicketPage() {
     setFieldError(undefined);
 
     try {
-      const res = await fetch(`/api/tickets/${token}/messages`, {
+      const res = await api(`/tickets/${token}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message }),
@@ -76,7 +78,7 @@ export function TicketPage() {
   }
 
   if (loadError) return <p className="error" role="alert">{loadError}</p>;
-  if (!data) return <p>Loading...</p>;
+  if (!data) return <Connecting/>;
 
   const { ticket, messages } = data;
 

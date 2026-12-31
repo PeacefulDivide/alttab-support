@@ -19,6 +19,9 @@ createRoot(document.getElementById("root")!).render(
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>
+      <footer>
+            Prefer email? <a href="mailto:support@alttabtech.com">support@alttabtech.com</a>
+        </footer>
     </BrowserRouter>
   </StrictMode>
 );
